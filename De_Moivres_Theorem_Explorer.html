@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Moivre's Theorem Explorer</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#5d687c;--line:#dbe3ef;--white:#fff}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:var(--ink);line-height:1.55}
+header{background:linear-gradient(125deg,#14213d,#1d4ed8);color:white;padding:34px 18px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.5rem)} header p{margin:0;color:#e2eaff}
+main{max-width:1050px;margin:24px auto;padding:0 16px 40px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #1720330a}
+h2{color:var(--navy);margin:0 0 12px;font-size:1.35rem} h3{margin:16px 0 7px;color:#1e3a8a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+label{display:block;font-weight:700;font-size:.94rem;margin-bottom:5px}
+input{width:100%;padding:11px;border:1px solid #bac7d9;border-radius:8px;font-size:1rem}
+button{border:0;border-radius:9px;padding:11px 17px;background:var(--blue);color:white;font-weight:700;cursor:pointer;margin:8px 7px 0 0}
+button.secondary{background:#e8eef8;color:#18315b} button:hover{filter:brightness(.94)}
+.result{background:var(--pale);border:1px solid #cfe0ff;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere}
+.formula{font-family:Georgia,serif;background:#f7f9fc;border-left:4px solid var(--blue);padding:12px 15px;margin:10px 0;border-radius:4px}
+.small{font-size:.92rem;color:var(--muted)} table{border-collapse:collapse;width:100%;margin-top:10px} th,td{padding:9px;border:1px solid var(--line);text-align:left} th{background:#eef3fb}
+#plot{width:100%;max-width:540px;height:auto;display:block;margin:10px auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.steps li{margin:7px 0} .test{padding:12px 0;border-bottom:1px solid var(--line)} .test:last-child{border:0}
+footer{text-align:center;color:var(--muted);padding:18px;font-size:.9rem}
+@media(max-width:560px){.card{padding:16px}header{padding:27px 14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>De Moivre's Theorem Explorer</h1>
+<p>An interactive Engineering Mathematics-I mini project</p>
+</header>
+<main>
+<section class="card">
+<h2>1. Enter a complex number</h2>
+<p>Write the complex number as <b>z = a + bi</b>. Enter the real part, imaginary part, and a positive integer n.</p>
+<div class="grid">
+<div><label for="real">Real part (a)</label><input id="real" type="number" step="any" value="1"></div>
+<div><label for="imag">Imaginary part (b)</label><input id="imag" type="number" step="any" value="1"></div>
+<div><label for="power">Integer n</label><input id="power" type="number" min="1" max="20" step="1" value="3"></div>
+</div>
+<button onclick="calculate()">Calculate power and roots</button>
+<button class="secondary" onclick="loadExample(1)">Example: 1 + i</button>
+<button class="secondary" onclick="loadExample(2)">Example: 8 + 0i</button>
+<div id="output" class="result" aria-live="polite">Enter values and select Calculate.</div>
+</section>
+
+<section class="card">
+<h2>2. Mathematical idea</h2>
+<p>A complex number in rectangular form is <b>z = a + bi</b>. Its polar form is <b>z = r(cos θ + i sin θ)</b>.</p>
+<div class="formula">r = √(a² + b²), &nbsp; θ = atan2(b, a)</div>
+<h3>De Moivre's theorem</h3>
+<div class="formula">[r(cos θ + i sin θ)]<sup>n</sup> = r<sup>n</sup>[cos(nθ) + i sin(nθ)]</div>
+<h3>Formula for the n-th roots</h3>
+<div class="formula">z<sub>k</sub> = r<sup>1/n</sup>[cos((θ + 2kπ)/n) + i sin((θ + 2kπ)/n)]</div>
+<p class="small">For k = 0, 1, 2, …, n − 1. The roots are equally spaced around a circle.</p>
+</section>
+
+<section class="card">
+<h2>3. Step-by-step working</h2>
+<ol class="steps">
+<li>Identify the real part a and imaginary part b.</li>
+<li>Calculate the modulus: r = √(a² + b²).</li>
+<li>Calculate the argument θ using atan2(b, a).</li>
+<li>Write z in polar form: r(cos θ + i sin θ).</li>
+<li>For the power, raise r to n and multiply θ by n.</li>
+<li>For the roots, use k = 0 to n − 1 in the n-th root formula.</li>
+<li>Convert each answer to rectangular form using x + yi.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>4. Graph of the n-th roots</h2>
+<p class="small">The circle shows the roots' positions on the complex plane. The horizontal axis is the real part and the vertical axis is the imaginary part.</p>
+<canvas id="plot" width="540" height="420" aria-label="Plot of complex roots"></canvas>
+<div id="plotNote" class="small">Calculate a value to display its roots.</div>
+</section>
+
+<section class="card">
+<h2>5. Test problems</h2>
+<p>Use these problems to check the calculator. Approximate decimal values may differ slightly due to rounding.</p>
+<div class="test"><b>1.</b> Find (1 + i)<sup>2</sup>. <br><span class="small">Expected: 2i</span></div>
+<div class="test"><b>2.</b> Find (1 + i)<sup>3</sup>. <br><span class="small">Expected: −2 + 2i</span></div>
+<div class="test"><b>3.</b> Find (1 + i)<sup>4</sup>. <br><span class="small">Expected: −4</span></div>
+<div class="test"><b>4.</b> Find all cube roots of 8. <br><span class="small">Expected: 2, −1 + √3i, −1 − √3i</span></div>
+<div class="test"><b>5.</b> Find all fourth roots of 16. <br><span class="small">Expected: 2, 2i, −2, −2i</span></div>
+</section>
+
+<section class="card">
+<h2>6. Conclusion</h2>
+<p>This mini project demonstrates De Moivre's theorem by calculating powers and n-th roots of complex numbers. It converts rectangular form into polar form, shows the calculation steps, and plots the roots on the complex plane. It helps students understand the theorem through numerical and graphical results.</p>
+<p><b>Technology used:</b> HTML, CSS and JavaScript.</p>
+</section>
+<footer>Engineering Mathematics-I | Mini Project | De Moivre's Theorem Explorer</footer>
+</main>
+<script>
+let lastRoots=[];
+function fmt(x){if(Math.abs(x)<1e-10)x=0;return Number(x.toFixed(5)).toString();}
+function complex(x,y){if(Math.abs(y)<1e-9)return fmt(x);if(Math.abs(x)<1e-9)return fmt(y)+'i';return fmt(x)+(y<0?' − ':' + ')+fmt(Math.abs(y))+'i';}
+function calculate(){
+ const a=Number(document.getElementById('real').value), b=Number(document.getElementById('imag').value), n=Number(document.getElementById('power').value);
+ const out=document.getElementById('output');
+ if(!Number.isFinite(a)||!Number.isFinite(b)||!Number.isInteger(n)||n<1||n>20){out.textContent='Please enter valid real and imaginary parts and an integer n from 1 to 20.';return;}
+ const r=Math.hypot(a,b), theta=Math.atan2(b,a), deg=theta*180/Math.PI;
+ const rn=Math.pow(r,n), ptheta=n*theta, px=rn*Math.cos(ptheta), py=rn*Math.sin(ptheta);
+ let roots=[];
+ if(r===0){for(let k=0;k<n;k++)roots.push({x:0,y:0,angle:0});}
+ else for(let k=0;k<n;k++){let ang=(theta+2*Math.PI*k)/n, rr=Math.pow(r,1/n);roots.push({x:rr*Math.cos(ang),y:rr*Math.sin(ang),angle:ang});}
+ lastRoots=roots;
+ let rows=roots.map((v,k)=>`<tr><td>${k}</td><td>${fmt(v.angle*180/Math.PI)}°</td><td>${complex(v.x,v.y)}</td></tr>`).join('');
+ out.innerHTML=`<b>Given:</b> z = ${complex(a,b)}, n = ${n}<br><b>Modulus:</b> r = √(${fmt(a)}² + ${fmt(b)}²) = ${fmt(r)}<br><b>Argument:</b> θ = ${fmt(deg)}° (${fmt(theta)} radians)<br><b>Polar form:</b> ${fmt(r)}[cos(${fmt(deg)}°) + i sin(${fmt(deg)}°)]<hr><b>Power using De Moivre's theorem:</b><br>z<sup>${n}</sup> = ${fmt(r)}<sup>${n}</sup>[cos(${fmt(n*deg)}°) + i sin(${fmt(n*deg)}°)]<br><b>Power in rectangular form:</b> ${complex(px,py)}<hr><b>All ${n} root(s):</b><div style="overflow-x:auto"><table><thead><tr><th>k</th><th>Angle</th><th>Root in rectangular form</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ drawPlot(roots,Math.pow(r,1/n));
+ document.getElementById('plotNote').textContent=`Displayed ${n} root(s), each with modulus ${fmt(Math.pow(r,1/n))}.`;
+}
+function loadExample(which){if(which===1){real.value=1;imag.value=1;power.value=3;}else{real.value=8;imag.value=0;power.value=3;}calculate();}
+function drawPlot(roots, radius){
+ const c=document.getElementById('plot'),ctx=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,scale=Math.min(w,h)*.36/Math.max(radius,0.5);
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#e3eaf4';ctx.lineWidth=1;
+ for(let i=-4;i<=4;i++){let x=cx+i*scale/2,y=cy+i*scale/2;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ ctx.strokeStyle='#334155';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,cy);ctx.lineTo(w-15,cy);ctx.moveTo(cx,h-15);ctx.lineTo(cx,15);ctx.stroke();
+ ctx.fillStyle='#334155';ctx.font='13px Arial';ctx.fillText('Real',w-48,cy-9);ctx.fillText('Imaginary',cx+8,22);
+ ctx.strokeStyle='#93c5fd';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,radius*scale,0,Math.PI*2);ctx.stroke();
+ roots.forEach((p,i)=>{let x=cx+p.x*scale,y=cy-p.y*scale;ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172033';ctx.font='12px Arial';ctx.fillText('z'+i,x+8,y-8);});
+}
+drawPlot([],0.5);
+</script>
+</body>
+</html>
